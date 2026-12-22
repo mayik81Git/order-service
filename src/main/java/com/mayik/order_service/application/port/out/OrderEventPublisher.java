@@ -1,4 +1,4 @@
-package com.mayik.order_service.domain.repository;
+package com.mayik.order_service.application.port.out;
 
 
 import com.mayik.order_service.domain.model.Order;

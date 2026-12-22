@@ -1,7 +1,7 @@
 package com.mayik.order_service.infrastructure.adapter.out.messaging;
 
 import com.mayik.order_service.domain.model.Order;
-import com.mayik.order_service.domain.repository.OrderEventPublisher;
+import com.mayik.order_service.application.port.out.OrderEventPublisher;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;

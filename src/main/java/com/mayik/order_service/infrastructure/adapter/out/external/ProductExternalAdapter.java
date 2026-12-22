@@ -1,6 +1,6 @@
 package com.mayik.order_service.infrastructure.adapter.out.external;
 
-import com.mayik.order_service.domain.repository.ProductValidatorPort;
+import com.mayik.order_service.application.port.out.ProductValidatorPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
