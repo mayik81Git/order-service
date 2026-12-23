@@ -1,51 +1,53 @@
 package com.mayik.order_service.application.usecase;
 
-import com.mayik.order_service.application.port.in.OrderServiceUseCase;
-import com.mayik.order_service.domain.exception.DomainException;
-import com.mayik.order_service.domain.model.Order;
-import com.mayik.order_service.application.port.out.OrderEventPublisher;
-import com.mayik.order_service.domain.repository.OrderRepository;
+import com.mayik.order_service.application.port.out.OutboxPort;
 import com.mayik.order_service.application.port.out.ProductValidatorPort;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.mayik.order_service.application.port.out.TxRunner;
+import com.mayik.order_service.domain.model.Order;
+import com.mayik.order_service.domain.repository.OrderRepository;
+import java.util.Objects;
 
-import java.util.UUID;
-
-@Service
-@RequiredArgsConstructor
-public class OrderService implements OrderServiceUseCase {
+public class OrderService {
 
     private final OrderRepository orderRepository;
-    private final OrderEventPublisher orderEventPublisher;
     private final ProductValidatorPort productValidatorPort;
+    private final OutboxPort outboxPort;
+    private final TxRunner txRunner;
 
-    @Override
-    @Transactional
+    public OrderService(
+            OrderRepository orderRepository,
+            ProductValidatorPort productValidatorPort,
+            OutboxPort outboxPort,
+            TxRunner txRunner
+    ) {
+        this.orderRepository = Objects.requireNonNull(orderRepository);
+        this.productValidatorPort = Objects.requireNonNull(productValidatorPort);
+        this.outboxPort = Objects.requireNonNull(outboxPort);
+        this.txRunner = Objects.requireNonNull(txRunner);
+    }
+
     public Order createOrder(Order order) {
-        // VALIDACIÓN SÍNCRONA
+        Objects.requireNonNull(order);
+
+        // Validación síncrona fuera de la transacción de BD para no retener conexiones HikariCP
         order.getItems().forEach(item -> {
-            if (!productValidatorPort.isStockAvailable(item.productId(), item.quantity())) {
-                throw new DomainException(
-                        "Stock insuficiente para el producto: " + item.productId(),
-                        "INSUFFICIENT_STOCK"
+            boolean available = productValidatorPort.isStockAvailable(
+                    item.productId(),
+                    item.quantity()
+            );
+            if (!available) {
+                throw new IllegalStateException(
+                        "Insufficient stock for productId=" + item.productId()
                 );
             }
         });
 
-        // PERSISTENCIA
-        Order savedOrder = orderRepository.save(order);
 
-        // COMUNICACIÓN ASÍNCRONA
-        orderEventPublisher.publishOrderCreated(savedOrder);
 
-        return savedOrder;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Order getOrder(UUID id) {
-        return orderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Order not found: " + id));
+        return txRunner.inTransaction(() -> {
+            Order savedOrder = orderRepository.save(order);
+            outboxPort.enqueueOrderCreated(savedOrder);
+            return savedOrder;
+        });
     }
 }
