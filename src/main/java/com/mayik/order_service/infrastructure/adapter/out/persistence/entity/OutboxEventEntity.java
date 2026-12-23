@@ -11,100 +11,97 @@ import java.util.UUID;
 @Table(name = "outbox_events")
 public class OutboxEventEntity {
 
-    @Id
-    private UUID id;
+  @Id private UUID id;
 
-    @Column(name = "aggregate_type", nullable = false, length = 64)
-    private String aggregateType;
+  @Column(name = "aggregate_type", nullable = false, length = 64)
+  private String aggregateType;
 
-    @Column(name = "aggregate_id", nullable = false)
-    private UUID aggregateId;
+  @Column(name = "aggregate_id", nullable = false)
+  private UUID aggregateId;
 
-    @Column(name = "event_type", nullable = false, length = 128)
-    private String eventType;
+  @Column(name = "event_type", nullable = false, length = 128)
+  private String eventType;
 
-    @Column(name = "payload", nullable = false, columnDefinition = "jsonb")
-    private String payload;
+  @Column(name = "payload", nullable = false, columnDefinition = "jsonb")
+  private String payload;
 
-    @Column(name = "status", nullable = false, length = 32)
-    private String status;
+  @Column(name = "status", nullable = false, length = 32)
+  private String status;
 
-    @Column(name = "attempts", nullable = false)
-    private int attempts;
+  @Column(name = "attempts", nullable = false)
+  private int attempts;
 
-    @Column(name = "next_retry_at", nullable = false)
-    private Instant nextRetryAt;
+  @Column(name = "next_retry_at", nullable = false)
+  private Instant nextRetryAt;
 
-    @Column(name = "created_at", nullable = false)
-    private Instant createdAt;
+  @Column(name = "created_at", nullable = false)
+  private Instant createdAt;
 
-    @Column(name = "published_at")
-    private Instant publishedAt;
+  @Column(name = "published_at")
+  private Instant publishedAt;
 
-    protected OutboxEventEntity() {
-    }
+  protected OutboxEventEntity() {}
 
-    public OutboxEventEntity(
-            UUID id,
-            String aggregateType,
-            UUID aggregateId,
-            String eventType,
-            String payload,
-            String status,
-            int attempts,
-            Instant nextRetryAt,
-            Instant createdAt,
-            Instant publishedAt
-    ) {
-        this.id = id;
-        this.aggregateType = aggregateType;
-        this.aggregateId = aggregateId;
-        this.eventType = eventType;
-        this.payload = payload;
-        this.status = status;
-        this.attempts = attempts;
-        this.nextRetryAt = nextRetryAt;
-        this.createdAt = createdAt;
-        this.publishedAt = publishedAt;
-    }
+  public OutboxEventEntity(
+      UUID id,
+      String aggregateType,
+      UUID aggregateId,
+      String eventType,
+      String payload,
+      String status,
+      int attempts,
+      Instant nextRetryAt,
+      Instant createdAt,
+      Instant publishedAt) {
+    this.id = id;
+    this.aggregateType = aggregateType;
+    this.aggregateId = aggregateId;
+    this.eventType = eventType;
+    this.payload = payload;
+    this.status = status;
+    this.attempts = attempts;
+    this.nextRetryAt = nextRetryAt;
+    this.createdAt = createdAt;
+    this.publishedAt = publishedAt;
+  }
 
-    public UUID getId() {
-        return id;
-    }
+  public UUID getId() {
+    return id;
+  }
 
-    public String getAggregateType() {
-        return aggregateType;
-    }
+  public String getAggregateType() {
+    return aggregateType;
+  }
 
-    public UUID getAggregateId() {
-        return aggregateId;
-    }
+  public UUID getAggregateId() {
+    return aggregateId;
+  }
 
-    public String getEventType() {
-        return eventType;
-    }
+  public String getEventType() {
+    return eventType;
+  }
 
-    public String getPayload() {
-        return payload;
-    }
+  public String getPayload() {
+    return payload;
+  }
 
-    public String getStatus() {
-        return status;
-    }
+  public String getStatus() {
+    return status;
+  }
 
-    public int getAttempts() {
-        return attempts;
-    }
+  public int getAttempts() {
+    return attempts;
+  }
 
-    public Instant getNextRetryAt() {
-        return nextRetryAt;
-    }
+  public Instant getNextRetryAt() {
+    return nextRetryAt;
+  }
 
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
+  public Instant getCreatedAt() {
+    return createdAt;
+  }
 
-    public Instant getPublishedAt() {
-        return publishedAt;
-    }
+  public Instant getPublishedAt() {
+    return publishedAt;
+  }
 }

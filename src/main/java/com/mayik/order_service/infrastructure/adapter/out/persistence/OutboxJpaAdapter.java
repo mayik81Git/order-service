@@ -15,48 +15,48 @@ import org.springframework.stereotype.Component;
 @Component
 public class OutboxJpaAdapter implements OutboxPort {
 
-    private final OutboxEventJpaRepository repository;
-    private final ObjectMapper objectMapper;
+  private final OutboxEventJpaRepository repository;
+  private final ObjectMapper objectMapper;
 
-    public OutboxJpaAdapter(OutboxEventJpaRepository repository, ObjectMapper objectMapper) {
-        this.repository = Objects.requireNonNull(repository);
-        this.objectMapper = Objects.requireNonNull(objectMapper);
+  public OutboxJpaAdapter(OutboxEventJpaRepository repository, ObjectMapper objectMapper) {
+    this.repository = Objects.requireNonNull(repository);
+    this.objectMapper = Objects.requireNonNull(objectMapper);
+  }
+
+  @Override
+  public void enqueueOrderCreated(Order order) {
+    Objects.requireNonNull(order);
+    Instant now = Instant.now();
+
+    Map<String, Object> eventBody =
+        Map.of(
+            "orderId", order.getId(),
+            "customerId", order.getCustomerId(),
+            "status", order.getStatus().name(),
+            "totalAmount", order.getTotalAmount(),
+            "occurredAt", now);
+
+    OutboxEventEntity entity =
+        new OutboxEventEntity(
+            UUID.randomUUID(),
+            "ORDER",
+            order.getId(),
+            "ORDER_CREATED",
+            toJson(eventBody),
+            "PENDING",
+            0,
+            now,
+            now,
+            null);
+
+    repository.save(entity);
+  }
+
+  private String toJson(Object value) {
+    try {
+      return objectMapper.writeValueAsString(value);
+    } catch (JsonProcessingException ex) {
+      throw new IllegalStateException("Failed to serialize outbox event payload", ex);
     }
-
-    @Override
-    public void enqueueOrderCreated(Order order) {
-        Objects.requireNonNull(order);
-        Instant now = Instant.now();
-
-        Map<String, Object> eventBody = Map.of(
-                "orderId", order.getId(),
-                "customerId", order.getCustomerId(),
-                "status", order.getStatus().name(),
-                "totalAmount", order.getTotalAmount(),
-                "occurredAt", now
-        );
-
-        OutboxEventEntity entity = new OutboxEventEntity(
-                UUID.randomUUID(),
-                "ORDER",
-                order.getId(),
-                "ORDER_CREATED",
-                toJson(eventBody),
-                "PENDING",
-                0,
-                now,
-                now,
-                null
-        );
-
-        repository.save(entity);
-    }
-
-    private String toJson(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException ex) {
-            throw new IllegalStateException("Failed to serialize outbox event payload", ex);
-        }
-    }
+  }
 }

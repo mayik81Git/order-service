@@ -5,24 +5,18 @@ import java.util.UUID;
 
 public interface IdempotencyPort {
 
-    Optional<IdempotencyRecord> find(String key);
+  Optional<IdempotencyRecord> find(String key);
 
-    /**
-     * Intenta reservar la clave de forma atómica.
-     * Devuelve false si ya existía (para que el llamador compruebe hash/estado).
-     */
-    boolean tryAcquire(String key, String requestHash);
+  /**
+   * Intenta reservar la clave de forma atómica. Devuelve false si ya existía (para que el llamador
+   * compruebe hash/estado).
+   */
+  boolean tryAcquire(String key, String requestHash);
 
-    void markCompleted(String key, UUID orderId, String responsePayload);
+  void markCompleted(String key, UUID orderId, String responsePayload);
 
-    void markFailed(String key);
+  void markFailed(String key);
 
-    record IdempotencyRecord(
-            String key,
-            String requestHash,
-            String status,
-            UUID orderId,
-            String responsePayload
-    ) {
-    }
+  record IdempotencyRecord(
+      String key, String requestHash, String status, UUID orderId, String responsePayload) {}
 }

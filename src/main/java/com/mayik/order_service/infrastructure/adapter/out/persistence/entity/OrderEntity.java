@@ -10,18 +10,22 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "orders")
-@Getter @Setter @Builder
-@NoArgsConstructor @AllArgsConstructor
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class OrderEntity {
-    @Id
-    private UUID id;
-    private String customerId;
-    @Enumerated(EnumType.STRING)
-    private OrderStatus status;
-    private BigDecimal totalAmount;
-    private LocalDateTime createdAt;
+  @Id private UUID id;
+  private String customerId;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_id")
-    private List<OrderItemEntity> items;
+  @Enumerated(EnumType.STRING)
+  private OrderStatus status;
+
+  private BigDecimal totalAmount;
+  private LocalDateTime createdAt;
+
+  @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+  @JoinColumn(name = "order_id")
+  private List<OrderItemEntity> items;
 }

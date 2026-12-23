@@ -12,43 +12,48 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 public class IdempotencyJpaAdapter implements IdempotencyPort {
 
-    private final JpaIdempotencyRepository repository;
+  private final JpaIdempotencyRepository repository;
 
-    public IdempotencyJpaAdapter(JpaIdempotencyRepository repository) {
-        this.repository = Objects.requireNonNull(repository);
-    }
+  public IdempotencyJpaAdapter(JpaIdempotencyRepository repository) {
+    this.repository = Objects.requireNonNull(repository);
+  }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<IdempotencyRecord> find(String key) {
-        return repository.findById(key)
-                .map(entity -> new IdempotencyRecord(
-                        entity.getIdempotencyKey(),
-                        entity.getRequestHash(),
-                        entity.getStatus(),
-                        entity.getOrderId(),
-                        entity.getResponsePayload()
-                ));
-    }
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<IdempotencyRecord> find(String key) {
+    return repository
+        .findById(key)
+        .map(
+            entity ->
+                new IdempotencyRecord(
+                    entity.getIdempotencyKey(),
+                    entity.getRequestHash(),
+                    entity.getStatus(),
+                    entity.getOrderId(),
+                    entity.getResponsePayload()));
+  }
 
-    @Override
-    @Transactional
-    public boolean tryAcquire(String key, String requestHash) {
-        return repository.insertIfAbsent(key, requestHash, Instant.now()) == 1;
-    }
+  @Override
+  @Transactional
+  public boolean tryAcquire(String key, String requestHash) {
+    return repository.insertIfAbsent(key, requestHash, Instant.now()) == 1;
+  }
 
-    @Override
-    @Transactional
-    public void markCompleted(String key, UUID orderId, String responsePayload) {
-        repository.markCompleted(key, orderId, responsePayload, Instant.now());
-    }
+  @Override
+  @Transactional
+  public void markCompleted(String key, UUID orderId, String responsePayload) {
+    repository.markCompleted(key, orderId, responsePayload, Instant.now());
+  }
 
-    @Override
-    @Transactional
-    public void markFailed(String key) {
-        repository.findById(key).ifPresent(entity -> {
-            entity.markFailed(Instant.now());
-            repository.save(entity);
-        });
-    }
+  @Override
+  @Transactional
+  public void markFailed(String key) {
+    repository
+        .findById(key)
+        .ifPresent(
+            entity -> {
+              entity.markFailed(Instant.now());
+              repository.save(entity);
+            });
+  }
 }

@@ -13,18 +13,18 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class OrderPersistenceAdapter implements OrderRepository {
 
-    private final JpaOrderRepository jpaOrderRepository;
-    private final OrderPersistenceMapper mapper;
+  private final JpaOrderRepository jpaOrderRepository;
+  private final OrderPersistenceMapper mapper;
 
-    @Override
-    public Order save(Order order) {
-        var entity = mapper.toEntity(order);
-        var saved = jpaOrderRepository.save(entity);
-        return mapper.toDomain(saved);
-    }
+  @Override
+  public Order save(Order order) {
+    var entity = mapper.toEntity(order);
+    var saved = jpaOrderRepository.save(entity);
+    return mapper.toDomain(saved);
+  }
 
-    @Override
-    public Optional<Order> findById(UUID id) {
-        return jpaOrderRepository.findById(id).map(mapper::toDomain);
-    }
+  @Override
+  public Optional<Order> findById(UUID id) {
+    return jpaOrderRepository.findById(id).map(mapper::toDomain);
+  }
 }

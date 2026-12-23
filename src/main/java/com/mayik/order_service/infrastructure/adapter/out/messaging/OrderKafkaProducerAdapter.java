@@ -12,12 +12,12 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class OrderKafkaProducerAdapter implements OrderEventPublisher {
 
-    private final KafkaTemplate<String, Order> kafkaTemplate;
-    private static final String TOPIC = "order-created-events";
+  private final KafkaTemplate<String, Order> kafkaTemplate;
+  private static final String TOPIC = "order-created-events";
 
-    @Override
-    public void publishOrderCreated(Order order) {
-        log.info("Publicando evento de creación de pedido: {}", order.getId());
-        kafkaTemplate.send(TOPIC, order.getId().toString(), order);
-    }
+  @Override
+  public void publishOrderCreated(Order order) {
+    log.info("Publicando evento de creación de pedido: {}", order.getId());
+    kafkaTemplate.send(TOPIC, order.getId().toString(), order);
+  }
 }

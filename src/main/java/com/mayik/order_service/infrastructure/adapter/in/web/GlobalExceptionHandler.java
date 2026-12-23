@@ -15,26 +15,23 @@ import java.util.Collections;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(DomainException.class)
-    public ResponseEntity<ErrorResponse> handleDomainException(DomainException ex) {
-        ErrorResponse error = new ErrorResponse(
-                ex.getCode(),
-                ex.getMessage(),
-                LocalDateTime.now(),
-                Collections.emptyMap()
-        );
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-    }
+  @ExceptionHandler(DomainException.class)
+  public ResponseEntity<ErrorResponse> handleDomainException(DomainException ex) {
+    ErrorResponse error =
+        new ErrorResponse(
+            ex.getCode(), ex.getMessage(), LocalDateTime.now(), Collections.emptyMap());
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+  }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex) {
-        log.error("Error no controlado: ", ex);
-        ErrorResponse error = new ErrorResponse(
-                "INTERNAL_SERVER_ERROR",
-                "Ha ocurrido un error inesperado en el servidor",
-                LocalDateTime.now(),
-                null
-        );
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-    }
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex) {
+    log.error("Error no controlado: ", ex);
+    ErrorResponse error =
+        new ErrorResponse(
+            "INTERNAL_SERVER_ERROR",
+            "Ha ocurrido un error inesperado en el servidor",
+            LocalDateTime.now(),
+            null);
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+  }
 }

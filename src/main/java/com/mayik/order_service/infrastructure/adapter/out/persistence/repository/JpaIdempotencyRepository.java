@@ -10,9 +10,10 @@ import org.springframework.data.repository.query.Param;
 
 public interface JpaIdempotencyRepository extends JpaRepository<IdempotencyKeyEntity, String> {
 
-    @Modifying
-    @Query(
-            value = """
+  @Modifying
+  @Query(
+      value =
+          """
                     INSERT INTO idempotency_keys (
                         idempotency_key, request_hash, status, order_id, response_payload, created_at, updated_at
                     )
@@ -21,17 +22,16 @@ public interface JpaIdempotencyRepository extends JpaRepository<IdempotencyKeyEn
                     )
                     ON CONFLICT (idempotency_key) DO NOTHING
                     """,
-            nativeQuery = true
-    )
-    int insertIfAbsent(
-            @Param("key") String key,
-            @Param("requestHash") String requestHash,
-            @Param("now") Instant now
-    );
+      nativeQuery = true)
+  int insertIfAbsent(
+      @Param("key") String key,
+      @Param("requestHash") String requestHash,
+      @Param("now") Instant now);
 
-    @Modifying
-    @Query(
-            value = """
+  @Modifying
+  @Query(
+      value =
+          """
                     UPDATE idempotency_keys
                     SET status = 'COMPLETED',
                         order_id = :orderId,
@@ -39,12 +39,10 @@ public interface JpaIdempotencyRepository extends JpaRepository<IdempotencyKeyEn
                         updated_at = :now
                     WHERE idempotency_key = :key
                     """,
-            nativeQuery = true
-    )
-    int markCompleted(
-            @Param("key") String key,
-            @Param("orderId") UUID orderId,
-            @Param("responsePayload") String responsePayload,
-            @Param("now") Instant now
-    );
+      nativeQuery = true)
+  int markCompleted(
+      @Param("key") String key,
+      @Param("orderId") UUID orderId,
+      @Param("responsePayload") String responsePayload,
+      @Param("now") Instant now);
 }

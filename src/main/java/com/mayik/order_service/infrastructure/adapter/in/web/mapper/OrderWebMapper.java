@@ -12,18 +12,20 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, imports = {UUID.class, LocalDateTime.class, OrderStatus.class})
+@Mapper(
+    componentModel = MappingConstants.ComponentModel.SPRING,
+    imports = {UUID.class, LocalDateTime.class, OrderStatus.class})
 public interface OrderWebMapper {
 
-    @Mapping(target = "id", expression = "java(UUID.randomUUID())")
-    @Mapping(target = "createdAt", expression = "java(LocalDateTime.now())")
-    @Mapping(target = "status", expression = "java(OrderStatus.PENDING)")
-    @Mapping(target = "totalAmount", expression = "java(Order.calculateTotal(toDomainItems(request.items())))")
-    Order toDomain(OrderRequest request);
+  @Mapping(target = "id", expression = "java(UUID.randomUUID())")
+  @Mapping(target = "createdAt", expression = "java(LocalDateTime.now())")
+  @Mapping(target = "status", expression = "java(OrderStatus.PENDING)")
+  @Mapping(
+      target = "totalAmount",
+      expression = "java(Order.calculateTotal(toDomainItems(request.items())))")
+  Order toDomain(OrderRequest request);
 
-    default List<OrderItem> toDomainItems(List<OrderRequest.OrderItemRequest> items) {
-        return items.stream()
-                .map(i -> new OrderItem (i.productId(), i.quantity(), i.price()))
-                .toList();
-    }
+  default List<OrderItem> toDomainItems(List<OrderRequest.OrderItemRequest> items) {
+    return items.stream().map(i -> new OrderItem(i.productId(), i.quantity(), i.price())).toList();
+  }
 }
