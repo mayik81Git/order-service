@@ -104,4 +104,20 @@ public class OutboxEventEntity {
   public Instant getPublishedAt() {
     return publishedAt;
   }
+
+  public void markPublished(Instant publishedAt) {
+    this.status = "PUBLISHED";
+    this.publishedAt = publishedAt;
+  }
+
+  public void markRetry(int attempts, Instant nextRetryAt) {
+    this.attempts = attempts;
+    this.nextRetryAt = nextRetryAt;
+  }
+
+  public void markDead(int attempts, Instant nextRetryAt) {
+    this.status = "DEAD";
+    this.attempts = attempts;
+    this.nextRetryAt = nextRetryAt;
+  }
 }
