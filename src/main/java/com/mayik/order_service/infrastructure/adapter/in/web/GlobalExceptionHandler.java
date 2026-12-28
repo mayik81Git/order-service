@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -33,5 +34,22 @@ public class GlobalExceptionHandler {
             LocalDateTime.now(),
             null);
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+  }
+
+  @ExceptionHandler(ResponseStatusException.class)
+  public ResponseEntity<ErrorResponse> handleResponseStatus(ResponseStatusException ex) {
+    int status = ex.getStatusCode().value();
+    String message = ex.getReason() != null ? ex.getReason() : ex.getStatusCode().toString();
+
+    if (status >= 500) {
+      log.error("Error de respuesta HTTP {}: {}", status, message, ex);
+    } else {
+      log.warn("Respuesta HTTP {}: {}", status, message);
+    }
+
+    ErrorResponse error =
+        new ErrorResponse(
+            ex.getStatusCode().toString(), message, LocalDateTime.now(), Collections.emptyMap());
+    return ResponseEntity.status(ex.getStatusCode()).body(error);
   }
 }

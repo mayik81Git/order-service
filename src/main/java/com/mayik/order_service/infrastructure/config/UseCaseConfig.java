@@ -1,5 +1,7 @@
 package com.mayik.order_service.infrastructure.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mayik.order_service.application.port.in.OrderServiceUseCase;
 import com.mayik.order_service.application.port.out.OutboxPort;
 import com.mayik.order_service.application.port.out.ProductValidatorPort;
 import com.mayik.order_service.application.port.out.TxRunner;
@@ -14,6 +16,25 @@ import java.util.function.Supplier;
 
 @Configuration
 public class UseCaseConfig {
+
+  @Bean
+  public OrderServiceUseCase orderServiceUseCase(
+          OrderRepository orderRepository,
+          ProductValidatorPort productValidatorPort,
+          OutboxPort outboxPort,
+          TxRunner txRunner
+  ) {
+    return new OrderService(orderRepository, productValidatorPort, outboxPort, txRunner);
+  }
+
+  @Bean
+  public ObjectMapper objectMapper() {
+    ObjectMapper mapper = new ObjectMapper();
+    mapper.findAndRegisterModules();
+    return mapper;
+  }
+
+
 
   @Bean
   public TxRunner txRunner(PlatformTransactionManager transactionManager) {

@@ -1,13 +1,17 @@
 package com.mayik.order_service.application.usecase;
 
+import com.mayik.order_service.application.port.in.OrderServiceUseCase;
 import com.mayik.order_service.application.port.out.OutboxPort;
 import com.mayik.order_service.application.port.out.ProductValidatorPort;
 import com.mayik.order_service.application.port.out.TxRunner;
 import com.mayik.order_service.domain.model.Order;
 import com.mayik.order_service.domain.repository.OrderRepository;
-import java.util.Objects;
 
-public class OrderService {
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.UUID;
+
+public class OrderService implements OrderServiceUseCase {
 
   private final OrderRepository orderRepository;
   private final ProductValidatorPort productValidatorPort;
@@ -47,5 +51,13 @@ public class OrderService {
           outboxPort.enqueueOrderCreated(savedOrder);
           return savedOrder;
         });
+  }
+
+  @Override
+  public Order getOrder(UUID id) {
+    Objects.requireNonNull(id, "id must not be null");
+    return orderRepository
+        .findById(id)
+        .orElseThrow(() -> new NoSuchElementException("Order not found: " + id));
   }
 }
