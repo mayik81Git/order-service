@@ -1,11 +1,14 @@
 server:
   port: 8081
+  shutdown: graceful
 
 spring:
   application:
     name: order-service
 
   cloud:
+    discovery:
+      enabled: false
     openfeign:
       client:
         config:
@@ -20,23 +23,23 @@ spring:
 
   # Persistencia en PostgreSQL
   datasource:
-    url: jdbc:postgresql://localhost:5432/tienda_orders
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/tienda_orders}
     username: ${DB_USER:postgres}
     password: ${DB_PASS:postgres}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
-      # 'update' para desarrollo. En producci�n usar 'validate' con Flyway/Liquibase
-      ddl-auto: update
-    show-sql: true
+      # 'update' para desarrollo. En producción usar 'validate' con Flyway/Liquibase
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    show-sql: ${SPRING_JPA_SHOW_SQL:true}
     properties:
       hibernate:
         format_sql: true
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       # JsonSerializer permite enviar nuestros Records de dominio directamente
@@ -49,18 +52,19 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
-        spring.json.trusted.packages: "com.mayik.orderservice.domain.model"
+        spring.json.trusted.packages: "com.mayik.order_service.domain.model"
+
   web:
     error:
       include-message: always
 
-# Configuraci�n de Feign (Comunicaci�n S�ncrona)
+# Configuración de Feign (Comunicación Síncrona) y SQL
 logging:
   level:
-    com.mayik.orderservice.infrastructure.adapter.out.external: DEBUG # Para ver trazas de Feign
-    org.hibernate.SQL: DEBUG
+    com.mayik.order_service.infrastructure.adapter.out.external: ${LOG_LEVEL_FEIGN:DEBUG}
+    org.hibernate.SQL: ${LOG_LEVEL_SQL:DEBUG}
 
-# Actuator: Monitoreo profesional (Spring Boot 4)
+# Actuator: Monitoreo y probes para Docker / AWS ECS
 management:
   endpoints:
     web:
@@ -68,4 +72,11 @@ management:
         include: health,info,metrics
   endpoint:
     health:
-      show-details: always
+      probes:
+        enabled: true
+      show-details: when-authorized
+      group:
+        liveness:
+          include: livenessState,ping
+        readiness:
+          include: readinessState,db

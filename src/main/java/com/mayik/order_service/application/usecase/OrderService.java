@@ -4,6 +4,7 @@ import com.mayik.order_service.application.port.in.OrderServiceUseCase;
 import com.mayik.order_service.application.port.out.OutboxPort;
 import com.mayik.order_service.application.port.out.ProductValidatorPort;
 import com.mayik.order_service.application.port.out.TxRunner;
+import com.mayik.order_service.domain.exception.InsufficientStockException;
 import com.mayik.order_service.domain.model.Order;
 import com.mayik.order_service.domain.repository.OrderRepository;
 
@@ -40,8 +41,7 @@ public class OrderService implements OrderServiceUseCase {
               boolean available =
                   productValidatorPort.isStockAvailable(item.productId(), item.quantity());
               if (!available) {
-                throw new IllegalStateException(
-                    "Insufficient stock for productId=" + item.productId());
+                throw new InsufficientStockException(item.productId());
               }
             });
 
