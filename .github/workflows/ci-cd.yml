@@ -62,6 +62,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify OIDC role variable
+        env:
+          OIDC_ROLE_ARN: ${{ vars.AWS_OIDC_ROLE_ARN }}
+        run: |
+          if [ -z "$OIDC_ROLE_ARN" ]; then
+            echo "AWS_OIDC_ROLE_ARN is empty"
+            exit 1
+          fi
+          echo "Using role: $OIDC_ROLE_ARN"
+
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
