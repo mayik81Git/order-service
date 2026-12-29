@@ -19,7 +19,6 @@ public class ProductExternalAdapter implements ProductValidatorPort {
       return productFeignClient.checkStock(productId, quantity);
     } catch (Exception e) {
       log.error("Error al conectar con el servicio de productos: {}", e.getMessage());
-      // En una tienda profesional, si el servicio falla, denegamos por seguridad
       return false;
     }
   }
