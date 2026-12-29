@@ -81,7 +81,6 @@ jobs:
           PAYLOAD=$(echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null)
           echo "$PAYLOAD" | grep -oE '"(sub|aud|ref|repository|event_name)"[^,}]*'
 
-
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
