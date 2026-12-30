@@ -26,20 +26,24 @@
           "value": "8081"
         },
         {
-          "name": "SPRING_THREADS_VIRTUAL_ENABLED",
-          "value": "true"
+          "name": "SPRING_JPA_HIBERNATE_DDL_AUTO",
+          "value": "validate"
         },
         {
-          "name": "SPRING_JPA_HIBERNATE_DDL_AUTO",
-          "value": "update"
+          "name": "SPRING_JPA_SHOW_SQL",
+          "value": "false"
+        },
+        {
+          "name": "LOG_LEVEL_FEIGN",
+          "value": "INFO"
+        },
+        {
+          "name": "LOG_LEVEL_SQL",
+          "value": "WARN"
         },
         {
           "name": "SPRING_KAFKA_BOOTSTRAP_SERVERS",
           "value": "kafka.internal:9092"
-        },
-        {
-          "name": "PRODUCT_SERVICE_URL",
-          "value": "http://product-service.internal:8080"
         }
       ],
       "secrets": [
@@ -48,18 +52,20 @@
           "valueFrom": "arn:aws:ssm:eu-west-1:828975737517:parameter/order-service/datasource-url"
         },
         {
-          "name": "SPRING_DATASOURCE_USERNAME",
+          "name": "name"
+          :
+          "DB_USER",
           "valueFrom": "arn:aws:ssm:eu-west-1:828975737517:parameter/order-service/datasource-username"
         },
         {
-          "name": "SPRING_DATASOURCE_PASSWORD",
+          "name": "DB_PASS",
           "valueFrom": "arn:aws:ssm:eu-west-1:828975737517:parameter/order-service/datasource-password"
         }
       ],
       "healthCheck": {
         "command": [
           "CMD-SHELL",
-          "curl -f http://localhost:8081/actuator/health || exit 1"
+          "curl -fsS http://localhost:8081/actuator/health/liveness || exit 1"
         ],
         "interval": 30,
         "timeout": 5,
