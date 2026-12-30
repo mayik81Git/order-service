@@ -59,7 +59,7 @@ public interface JpaIdempotencyRepository extends JpaRepository<IdempotencyKeyEn
                             WHERE idempotency_key = :key
                             """,
       nativeQuery = true)
-  int markCompleted(
+  void markCompleted(
       @Param("key") String key,
       @Param("orderId") UUID orderId,
       @Param("responsePayload") String responsePayload,
