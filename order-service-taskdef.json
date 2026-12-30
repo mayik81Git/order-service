@@ -1,0 +1,48 @@
+{
+  "family": "order-service",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::828975737517:role/ecsTaskExecutionRole-order-service",
+  "taskRoleArn": "arn:aws:iam::828975737517:role/ecsTaskRole-order-service",
+  "containerDefinitions": [
+    {
+      "name": "order-service",
+      "image": "828975737517.dkr.ecr.eu-west-1.amazonaws.com/order-service:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8081,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "SERVER_PORT", "value": "8081" },
+        { "name": "SPRING_THREADS_VIRTUAL_ENABLED", "value": "true" }
+      ],
+      "secrets": [
+        {
+          "name": "SPRING_DATASOURCE_URL",
+          "valueFrom": "arn:aws:ssm:eu-west-1:828975737517:parameter/order-service/datasource-url"
+        },
+        {
+          "name": "SPRING_DATASOURCE_USERNAME",
+          "valueFrom": "arn:aws:ssm:eu-west-1:828975737517:parameter/order-service/datasource-username"
+        },
+        {
+          "name": "SPRING_DATASOURCE_PASSWORD",
+          "valueFrom": "arn:aws:ssm:eu-west-1:828975737517:parameter/order-service/datasource-password"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/order-service",
+          "awslogs-region": "eu-west-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
