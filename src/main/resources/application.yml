@@ -1,5 +1,5 @@
 server:
-  port: 8081
+  port: ${SERVER_PORT:8081}
   shutdown: graceful
 
 spring:
@@ -19,7 +19,7 @@ spring:
   # Potencia Java 21: Manejo de miles de peticiones concurrentes con hilos ligeros
   threads:
     virtual:
-      enabled: true
+      enabled: ${SPRING_THREADS_VIRTUAL_ENABLED:true}
 
   # Persistencia en PostgreSQL
   datasource:
@@ -57,6 +57,11 @@ spring:
   web:
     error:
       include-message: always
+
+# URLs de servicios externos (alineada con @FeignClient en ProductFeignClient)
+external:
+  services:
+    product-url: ${EXTERNAL_SERVICES_PRODUCT_URL:http://localhost:8082}
 
 # Configuración de Feign (Comunicación Síncrona) y SQL
 logging:

@@ -1,9 +1,7 @@
 {
   "family": "order-service",
   "networkMode": "awsvpc",
-  "requiresCompatibilities": [
-    "FARGATE"
-  ],
+  "requiresCompatibilities": ["FARGATE"],
   "cpu": "512",
   "memory": "1024",
   "executionRoleArn": "arn:aws:iam::828975737517:role/ecsTaskExecutionRole",
@@ -21,30 +19,14 @@
         }
       ],
       "environment": [
-        {
-          "name": "SERVER_PORT",
-          "value": "8081"
-        },
-        {
-          "name": "SPRING_JPA_HIBERNATE_DDL_AUTO",
-          "value": "validate"
-        },
-        {
-          "name": "SPRING_JPA_SHOW_SQL",
-          "value": "false"
-        },
-        {
-          "name": "LOG_LEVEL_FEIGN",
-          "value": "INFO"
-        },
-        {
-          "name": "LOG_LEVEL_SQL",
-          "value": "WARN"
-        },
-        {
-          "name": "SPRING_KAFKA_BOOTSTRAP_SERVERS",
-          "value": "kafka.internal:9092"
-        }
+        { "name": "SERVER_PORT", "value": "8081" },
+        { "name": "SPRING_THREADS_VIRTUAL_ENABLED", "value": "true" },
+        { "name": "SPRING_JPA_HIBERNATE_DDL_AUTO", "value": "validate" },
+        { "name": "SPRING_JPA_SHOW_SQL", "value": "false" },
+        { "name": "LOG_LEVEL_FEIGN", "value": "INFO" },
+        { "name": "LOG_LEVEL_SQL", "value": "WARN" },
+        { "name": "SPRING_KAFKA_BOOTSTRAP_SERVERS", "value": "kafka.internal:9092" },
+        { "name": "EXTERNAL_SERVICES_PRODUCT_URL", "value": "http://product-service.internal:8082" }
       ],
       "secrets": [
         {
@@ -52,9 +34,7 @@
           "valueFrom": "arn:aws:ssm:eu-west-1:828975737517:parameter/order-service/datasource-url"
         },
         {
-          "name": "name"
-          :
-          "DB_USER",
+          "name": "DB_USER",
           "valueFrom": "arn:aws:ssm:eu-west-1:828975737517:parameter/order-service/datasource-username"
         },
         {
