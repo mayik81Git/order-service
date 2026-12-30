@@ -36,7 +36,11 @@ public class IdempotencyJpaAdapter implements IdempotencyPort {
   @Override
   @Transactional
   public boolean tryAcquire(String key, String requestHash) {
-    return repository.insertIfAbsent(key, requestHash, Instant.now()) == 1;
+    Instant now = Instant.now();
+    if (repository.insertIfAbsent(key, requestHash, now) == 1) {
+      return true;
+    }
+    return repository.reacquireIfFailed(key, requestHash, now) == 1;
   }
 
   @Override
